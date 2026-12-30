@@ -23,12 +23,15 @@ import (
 
 	"github.com/va3mw/SliceAPRS/internal/app"
 	"github.com/va3mw/SliceAPRS/internal/config"
+	"github.com/va3mw/SliceAPRS/internal/wailssetup"
 	"github.com/va3mw/SliceAPRS/internal/web"
+	"github.com/va3mw/SliceAPRS/internal/winsetup"
 )
 
-var version = "0.1.5" // set by the build scripts
+var version = "0.1.6" // set by the build scripts
 
 func main() {
+	winsetup.Startup() // must be first: this may be the elevated installer
 	cfgPath := flag.String("config", "", "configuration file")
 	replay := flag.String("replay", "", "run on a WAV recording instead of the radio")
 	flag.Parse()
@@ -57,6 +60,15 @@ func main() {
 	done := make(chan struct{})
 	go func() { st.Run(ctx); close(done) }()
 
+	// These are in a native menu, not on the page, because the page can also be
+	// opened from other computers.
+	setup := &wailssetup.Setup{
+		Program: winsetup.Program{Name: "SliceAPRS", Desc: "2 m APRS opening detector for FlexRadio"},
+		Warning: "Reception stops for a few seconds.",
+		Log:     func(msg string) { st.Log().Info(msg) },
+		Prepare: func() error { return config.CopyToDefault(path) },
+	}
+
 	err = wails.Run(&options.App{
 		Title:     "SliceAPRS " + version,
 		Width:     1280,
@@ -66,6 +78,8 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Handler: web.Handler(st, web.Options{Local: true}),
 		},
+		Menu:               wailssetup.Menu(setup),
+		OnStartup:          func(ctx context.Context) { setup.Ctx = ctx },
 		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: "a4e1c7b2-sliceaprs-gui"},
 		OnShutdown: func(context.Context) {
 			cancel()

@@ -31,7 +31,7 @@ The program serves its own web page; the desktop app (Wails) shows the same page
 
 ```
 sliceaprs                      headless, web page on 127.0.0.1:8081 (Windows) or :8081 (Linux)
-sliceaprs-gui                  desktop app (Windows)
+sliceaprs-gui                  desktop app (Windows); its Setup menu can install it or add shortcuts
 sliceaprs -decode file.wav     decode a recording (1 channel audio, 2 channels IQ) and print counts
 sliceaprs -replay file.wav     run everything on a recording instead of the radio
 sliceaprs -record-iq out.wav   record the radio's DAX IQ while running
